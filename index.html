@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Arma tu plato — Plan flexible</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<style>
+:root{
+  --verde:#0f766e; --verde-claro:#14b8a6; --verde-suave:#ccfbf1;
+  --rojo:#dc2626; --rojo-suave:#fee2e2;
+  --ambar:#d97706; --ambar-suave:#fef3c7;
+  --gris:#64748b; --gris-suave:#f1f5f9; --borde:#e2e8f0;
+  --texto:#0f172a; --fondo:#f8fafc; --blanco:#fff;
+  --sombra:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--fondo);color:var(--texto);font-size:17px;line-height:1.45;
+  padding-bottom:110px;
+}
+h1,h2,h3{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ---------- Encabezado ---------- */
+header{
+  background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;
+  padding:14px 16px 10px;position:sticky;top:0;z-index:30;
+  box-shadow:0 2px 10px rgba(15,23,42,.15);
+}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:19px;font-weight:800;letter-spacing:-.3px}
+header .sub{font-size:12.5px;opacity:.85;margin-top:1px}
+.btn-reglas{
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;
+}
+
+/* ---------- Chips de días ---------- */
+.dias{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin-top:8px;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;min-width:62px;padding:8px 6px 7px;border-radius:14px;text-align:center;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);color:#fff;
+  transition:transform .12s ease;
+}
+.chip:active{transform:scale(.95)}
+.chip .dsem{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.9}
+.chip .dnum{font-size:20px;font-weight:800;line-height:1.1}
+.chip .dmes{font-size:10px;opacity:.85;text-transform:uppercase}
+.chip .dpunto{width:8px;height:8px;border-radius:50%;margin:4px auto 0;background:rgba(255,255,255,.45)}
+.chip.ok .dpunto{background:#4ade80}
+.chip.medio .dpunto{background:#fbbf24}
+.chip.activo{background:#fff;color:var(--verde);border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.chip.activo .dpunto{background:var(--gris)}
+.chip.activo.ok .dpunto{background:#16a34a}
+.chip.activo.medio .dpunto{background:#d97706}
+.chip.alerta{background:var(--rojo);border-color:#fecaca;animation:latido 1.8s ease-in-out infinite}
+.chip.alerta.activo{background:#fff;color:var(--rojo);border-color:var(--rojo)}
+.chip.alerta .dpunto{background:#fff}
+@keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+.chip .badge{font-size:9px;font-weight:800;letter-spacing:.3px;margin-top:2px;display:block}
+
+/* ---------- Aviso de mañana ---------- */
+.aviso{
+  margin:12px 14px 0;padding:12px 14px;border-radius:14px;display:flex;gap:10px;align-items:flex-start;
+  background:var(--rojo-suave);border:1.5px solid #fca5a5;color:#7f1d1d;font-size:14.5px;font-weight:600;
+}
+.aviso.verde{background:var(--verde-suave);border-color:#5eead4;color:#134e4a}
+.aviso .ico{font-size:19px;line-height:1.2}
+
+/* ---------- Encabezado del día ---------- */
+.dia-cab{padding:16px 16px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dia-cab h2{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.dia-cab .est{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gris-suave);color:var(--gris);white-space:nowrap}
+.dia-cab .est.ok{background:var(--verde-suave);color:#0f766e}
+.dia-cab .est.falta{background:var(--rojo-suave);color:#b91c1c}
+
+/* ---------- Tarjetas de comida ---------- */
+.comida{background:var(--blanco);margin:12px 14px;border-radius:18px;box-shadow:var(--sombra);overflow:hidden;border:1px solid var(--borde)}
+.comida.completa{border-color:#5eead4}
+.c-cab{display:flex;align-items:center;gap:11px;padding:14px 15px;width:100%;text-align:left}
+.c-emoji{font-size:23px;width:38px;height:38px;border-radius:11px;background:var(--gris-suave);display:grid;place-items:center;flex:0 0 auto}
+.comida.completa .c-emoji{background:var(--verde-suave)}
+.c-tit{flex:1;min-width:0}
+.c-tit strong{display:block;font-size:17px;font-weight:800}
+.c-tit span{display:block;font-size:12.5px;color:var(--gris);margin-top:1px}
+.c-kcal{text-align:right;flex:0 0 auto}
+.c-kcal b{display:block;font-size:17px;font-weight:800;color:var(--verde)}
+.c-kcal small{font-size:10.5px;color:var(--gris)}
+.c-kcal b.alto{color:var(--ambar)}
+.c-kcal b.bajo{color:var(--gris)}
+.flecha{font-size:13px;color:var(--gris);transition:transform .2s;flex:0 0 auto;margin-left:2px}
+.comida.abierta .flecha{transform:rotate(180deg)}
+.c-cuerpo{display:none;padding:0 15px 15px;border-top:1px solid var(--borde)}
+.comida.abierta .c-cuerpo{display:block}
+
+.grupo{margin-top:14px}
+.g-cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.g-nom{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--verde)}
+.g-regla{font-size:11.5px;color:var(--gris);font-weight:600}
+.g-regla.lleno{color:var(--ambar)}
+.opciones{display:flex;flex-direction:column;gap:7px}
+.op{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:13px;
+  background:var(--gris-suave);border:2px solid transparent;text-align:left;width:100%;transition:.13s;
+}
+.op:active{transform:scale(.985)}
+.op .marca{
+  width:23px;height:23px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;flex:0 0 auto;
+  display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800;
+}
+.op.cuadro .marca{border-radius:7px}
+.op-txt{flex:1;min-width:0}
+.op-txt b{display:block;font-size:15.5px;font-weight:600}
+.op-txt span{display:block;font-size:12.5px;color:var(--gris)}
+.op-k{font-size:12.5px;font-weight:700;color:var(--gris);flex:0 0 auto}
+.op.sel{background:var(--verde-suave);border-color:var(--verde-claro)}
+.op.sel .marca{background:var(--verde);border-color:var(--verde)}
+.op.sel .op-k{color:var(--verde)}
+.op.especial{background:#fff7ed;border:2px dashed #fdba74}
+.op.especial.sel{background:#ffedd5;border-style:solid;border-color:#f97316}
+.op.especial.sel .marca{background:#ea580c;border-color:#ea580c}
+.op.bloq{opacity:.55}
+
+.nota{
+  margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ambar-suave);
+  border-left:4px solid var(--ambar);font-size:13px;color:#78350f;font-weight:500;
+}
+.saltar{margin-top:14px;width:100%;padding:11px;border-radius:12px;border:1.5px dashed var(--borde);color:var(--gris);font-size:14px;font-weight:600;background:#fff}
+.saltar.on{background:var(--gris-suave);border-style:solid;color:var(--texto)}
+.saltado{padding:16px 0 4px;text-align:center;color:var(--gris);font-size:14.5px;font-weight:600}
+
+/* ---------- Extras ---------- */
+.extras{background:var(--blanco);margin:12px 14px;border-radius:18px;box-shadow:var(--sombra);border:1px solid var(--borde);overflow:hidden}
+.extras.pasado{border-color:#fca5a5}
+.ex-cab{display:flex;align-items:center;gap:11px;padding:14px 15px;width:100%;text-align:left}
+.contador{display:flex;gap:5px}
+.punto{width:13px;height:13px;border-radius:50%;background:var(--borde)}
+.punto.usado{background:var(--ambar)}
+.punto.extra{background:var(--rojo)}
+.ex-cuerpo{display:none;padding:0 15px 15px;border-top:1px solid var(--borde)}
+.extras.abierta .ex-cuerpo{display:block}
+.form-ex{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+.form-ex input{
+  width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--borde);
+  font-size:16px;font-family:inherit;background:var(--gris-suave);color:var(--texto);
+}
+.form-ex input:focus{outline:none;border-color:var(--verde-claro);background:#fff}
+.fila2{display:flex;gap:9px}
+.fila2 input{flex:1}
+.btn-add{background:var(--verde);color:#fff;padding:13px;border-radius:12px;font-weight:700;font-size:15.5px}
+.lista-ex{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:7px}
+.lista-ex li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gris-suave);border-radius:12px;font-size:14.5px}
+.lista-ex li.sobra{background:var(--rojo-suave)}
+.lista-ex .ex-info{flex:1;min-width:0}
+.lista-ex .ex-info b{display:block;font-weight:600}
+.lista-ex .ex-info span{font-size:12px;color:var(--gris)}
+.lista-ex .borrar{color:var(--gris);font-size:20px;padding:0 4px;line-height:1}
+.alerta-ex{margin-top:13px;padding:13px;border-radius:13px;background:var(--rojo-suave);border:1.5px solid #fca5a5;color:#7f1d1d;font-size:14px;font-weight:600}
+.btn-avisar{margin-top:10px;width:100%;background:#25D366;color:#fff;padding:13px;border-radius:12px;font-weight:800;font-size:15px}
+
+/* ---------- Barra inferior ---------- */
+.barra{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);
+  backdrop-filter:blur(12px);border-top:1px solid var(--borde);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:12px;box-shadow:0 -2px 14px rgba(15,23,42,.07);
+}
+.total{flex:1;min-width:0}
+.total .num{font-size:20px;font-weight:800;line-height:1.1}
+.total .num small{font-size:12px;color:var(--gris);font-weight:600}
+.total .meta-txt{font-size:11.5px;color:var(--gris);font-weight:600}
+.total .num.alto{color:var(--ambar)}
+.total .num.ok{color:var(--verde)}
+.btn-listo{background:var(--verde);color:#fff;padding:14px 20px;border-radius:14px;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 3px 10px rgba(15,118,110,.3)}
+.btn-listo:disabled{background:#cbd5e1;box-shadow:none}
+
+/* ---------- Modal ---------- */
+.fondo-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.fondo-modal.on{display:flex}
+.modal{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:sube .25s ease}
+@keyframes sube{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.modal p.desc{font-size:14px;color:var(--gris);margin:0 0 16px}
+.btn-wa{width:100%;background:#25D366;color:#fff;padding:15px;border-radius:14px;font-weight:800;font-size:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:9px}
+.btn-pdf{width:100%;background:var(--texto);color:#fff;padding:15px;border-radius:14px;font-weight:800;font-size:16px;margin-bottom:10px}
+.btn-cerrar{width:100%;padding:14px;border-radius:14px;font-weight:700;color:var(--gris);background:var(--gris-suave)}
+.previa{background:var(--gris-suave);border-radius:13px;padding:13px;font-size:12.5px;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;max-height:210px;overflow-y:auto;margin-bottom:14px;color:#334155}
+
+/* Reglas */
+.reglas-lista{list-style:none;padding:0;margin:0 0 16px}
+.reglas-lista li{padding:11px 0;border-bottom:1px solid var(--borde);font-size:14.5px;display:flex;gap:10px}
+.reglas-lista li:last-child{border:none}
+.reglas-lista .n{color:var(--verde);font-weight:800}
+.lema{background:var(--verde-suave);border-radius:14px;padding:14px;text-align:center;font-weight:800;color:#134e4a;font-size:15px;margin-bottom:16px}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(24px);bottom:96px;z-index:60;
+  background:var(--texto);color:#fff;padding:12px 17px;border-radius:13px;font-size:14px;font-weight:600;
+  max-width:88%;text-align:center;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 5px 18px rgba(0,0,0,.28);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Impresión / PDF ---------- */
+#area-print{display:none}
+@media print{
+  body{padding:0;background:#fff;font-size:11pt}
+  header,.aviso,.dia-cab,.comida,.extras,.barra,.fondo-modal,.toast{display:none !important}
+  #area-print{display:block;padding:0}
+  .p-tit{font-size:19pt;font-weight:800;color:#0f766e;margin-bottom:2pt}
+  .p-sub{font-size:9.5pt;color:#555;margin-bottom:12pt}
+  .p-dia{border:1px solid #ccc;border-radius:7pt;padding:9pt 11pt;margin-bottom:9pt;break-inside:avoid;page-break-inside:avoid}
+  .p-dia h4{font-size:12.5pt;margin:0 0 5pt;color:#0f766e;border-bottom:1px solid #eee;padding-bottom:3pt}
+  .p-comida{margin:5pt 0;font-size:10pt}
+  .p-comida b{color:#111}
+  .p-tot{font-size:10pt;font-weight:700;margin-top:6pt;color:#0f766e}
+  .p-reglas{border-top:2px solid #0f766e;padding-top:9pt;margin-top:10pt;font-size:9.5pt;break-inside:avoid}
+  .p-reglas li{margin-bottom:3pt}
+}
+@media (min-width:640px){
+  body{max-width:640px;margin:0 auto;box-shadow:0 0 40px rgba(15,23,42,.07);background:var(--fondo);min-height:100vh}
+  header{border-radius:0}
+  .barra{max-width:640px;left:50%;transform:translateX(-50%)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-top">
+    <div>
+      <h1>🍽️ Arma tu plato</h1>
+      <div class="sub" id="sub-cab">Plan flexible · 8 días</div>
+    </div>
+    <button class="btn-reglas" onclick="abrirReglas()">Reglas</button>
+  </div>
+  <div class="dias" id="dias"></div>
+</header>
+
+<div id="aviso-zona"></div>
+<div class="dia-cab"><h2 id="dia-titulo">Hoy</h2><span class="est" id="dia-estado">Sin empezar</span></div>
+<main id="comidas"></main>
+
+<div class="extras" id="caja-extras">
+  <button class="ex-cab" onclick="toggleExtras()">
+    <span class="c-emoji">📝</span>
+    <span class="c-tit"><strong>Fuera del plan</strong><span id="ex-sub">Registra lo que comió de más</span></span>
+    <span class="contador" id="contador-ex"></span>
+    <span class="flecha">▼</span>
+  </button>
+  <div class="ex-cuerpo">
+    <div class="nota">Si come algo fuera de la tabla, se <b>pesa y se registra</b>. No se oculta ni se compensa saltándose una comida. Tienes <b>3 extras por semana</b>.</div>
+    <div class="form-ex">
+      <input type="text" id="ex-nom" placeholder="¿Qué comió? Ej: leche" autocomplete="off">
+      <div class="fila2">
+        <input type="text" id="ex-cant" placeholder="Cantidad (ej: 200 ml)" autocomplete="off">
+        <input type="number" id="ex-kcal" placeholder="kcal aprox." inputmode="numeric">
+      </div>
+      <button class="btn-add" onclick="agregarExtra()">Registrar</button>
+    </div>
+    <ul class="lista-ex" id="lista-ex"></ul>
+    <div id="alerta-ex"></div>
+  </div>
+</div>
+
+<div class="barra">
+  <div class="total">
+    <div class="num" id="tot-num">0 <small>kcal hoy</small></div>
+    <div class="meta-txt" id="tot-meta">Objetivo del día: 1.250 – 1.600 kcal</div>
+  </div>
+  <button class="btn-listo" id="btn-listo" onclick="abrirCompartir()">Completar</button>
+</div>
+
+<div class="fondo-modal" id="modal" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal" id="modal-cont"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="area-print"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   DATOS DEL PLAN  (basado en "ARMA TU PLATO — PLAN FLEXIBLE")
+   ========================================================= */
+const OBJ_DIA = [1250, 1600];
+
+const PLAN = {
+  desayuno: {
+    nom:"Desayuno", emoji:"🍳", meta:[300,380],
+    nota:"Ejemplo: 2 huevos + 30 g pan + 40 g palta + 5 ml aceite. No agregar otra lonja de jamón porque «es solo una más».",
+    grupos:[
+      {id:"prot", nom:"Proteína", max:1, req:true, ops:[
+        {id:"d1", n:"2 huevos", c:"100 g", k:140},
+        {id:"d2", n:"1 huevo + jamón de pavo", c:"1 + 25 g", k:110},
+        {id:"d3", n:"2 huevos + jamón de pavo", c:"2 + 25 g", k:165},
+        {id:"d4", n:"2 huevos + queso", c:"2 + 20 g", k:215}
+      ]},
+      {id:"pan", nom:"Pan / Carbohidrato", max:1, req:true, ops:[
+        {id:"d5", n:"Pan o tostada integral", c:"30 g", k:75},
+        {id:"d6", n:"Tortilla de maíz integral", c:"33 g", k:85}
+      ]},
+      {id:"comp", nom:"Complemento", max:1, ops:[
+        {id:"d7", n:"Palta", c:"40 g", k:65},
+        {id:"d8", n:"Palta", c:"60 g", k:95}
+      ]},
+      {id:"grasa", nom:"Grasa de cocción", max:1, ops:[
+        {id:"d9", n:"Aceite", c:"5 ml — se mide siempre", k:40}
+      ]},
+      {id:"beb", nom:"Bebida", max:1, ops:[
+        {id:"d10", n:"Café o té + edulcorante", c:"1 taza", k:3},
+        {id:"d11", n:"Coca-Cola Zero", c:"1 vaso", k:0}
+      ]}
+    ]
+  },
+  almuerzo: {
+    nom:"Almuerzo", emoji:"🍗", meta:[550,650],
+    nota:"REGLA ANTI-TRAMPA: máximo 2 extras entre tortilla, palta, queso y salsa. Si eliges un tercero, se quita el más antiguo. El aceite cuenta aparte y es máximo 5 ml.",
+    grupos:[
+      {id:"prot", nom:"Proteína", max:1, req:true, ops:[
+        {id:"a1", n:"Carne molida", c:"100 g", k:225},
+        {id:"a2", n:"Pechuga de pollo", c:"120 g", k:200},
+        {id:"a3", n:"Atún al agua, escurrido", c:"120 g", k:140},
+        {id:"a4", n:"Huevos", c:"2 unidades", k:140}
+      ]},
+      {id:"base", nom:"Base", max:1, req:true, ops:[
+        {id:"a5", n:"Papa cocida / dorada", c:"180 g", k:150},
+        {id:"a6", n:"Arroz cocido", c:"150 g", k:200},
+        {id:"a7", n:"Fideo cocido", c:"150 g", k:230},
+        {id:"a8", n:"Choclo", c:"100 g", k:95},
+        {id:"a9", n:"Mote cocido", c:"120 g", k:140},
+        {id:"a10", n:"Puré del día", c:"200 g papa + 30 ml leche + 5 g mantequilla", k:195, semanal:1,
+          aviso:"Puré: solo 1 día por semana. Preparar SOLO la porción del día, no una olla para varios días."},
+        {id:"a11", n:"Maruchan", c:"1 sobre — reemplaza arroz/papa/fideo", k:380, semanal:1,
+          aviso:"Maruchan: máximo 1 día por semana y reemplaza la base. Puede acompañarse con 1 huevo y 100 g de pollo + verduras."}
+      ]},
+      {id:"extra", nom:"Extras", max:2, ops:[
+        {id:"a12", n:"Tortilla de maíz integral", c:"1 (33 g)", k:85},
+        {id:"a13", n:"Palta", c:"40 g", k:65},
+        {id:"a14", n:"Queso", c:"20 g", k:68},
+        {id:"a15", n:"Salsa golf", c:"15 g", k:60},
+        {id:"a16", n:"Mayonesa light", c:"15 g", k:45}
+      ]},
+      {id:"grasa", nom:"Grasa de cocción", max:1, ops:[
+        {id:"a17", n:"Aceite", c:"5 ml", k:40}
+      ]},
+      {id:"verd", nom:"Verduras de volumen (combinables)", max:9, ops:[
+        {id:"a18", n:"Lechuga", c:"100 g", k:15},
+        {id:"a19", n:"Tomate", c:"100 g", k:18},
+        {id:"a20", n:"Cebolla", c:"40–50 g", k:20},
+        {id:"a21", n:"Zanahoria", c:"50–70 g", k:28},
+        {id:"a22", n:"Apio / espinaca", c:"al gusto", k:10},
+        {id:"a23", n:"Pepino", c:"100 g", k:15}
+      ]}
+    ]
+  },
+  snack: {
+    nom:"Snack", emoji:"🍿", meta:[120,200],
+    nota:"Elige UNA sola opción. Si elige papas: pesar la porción y guardar el resto ANTES de empezar a comer.",
+    grupos:[
+      {id:"op", nom:"Elige una opción", max:1, req:true, ops:[
+        {id:"s1", n:"Pipocas", c:"30 g de maíz sin reventar", k:115},
+        {id:"s2", n:"Pipocas + aceite", c:"30 g maíz + 5 ml aceite", k:155},
+        {id:"s3", n:"Papas fritas de bolsa", c:"15 g", k:82},
+        {id:"s4", n:"Papas + pipocas", c:"15 g papas + 20 g maíz", k:160},
+        {id:"s5", n:"Club Social", c:"1 paquete individual · según etiqueta", k:150},
+        {id:"s6", n:"Oreo", c:"porción individual · según etiqueta", k:140},
+        {id:"s7", n:"Pilfrut", c:"1 unidad · según etiqueta", k:60},
+        {id:"s8", n:"Chicolac", c:"1 bolsita · según etiqueta", k:90}
+      ]}
+    ]
+  },
+  cena: {
+    nom:"Cena", emoji:"🥪", meta:[280,380],
+    nota:"Sándwich ejemplo: 30 g pan + 25 g jamón + 40 g palta + 15 g mayonesa light. No son 2 lonjas. Terminar antes de las 21:00.",
+    grupos:[
+      {id:"prot", nom:"Proteína", max:1, req:true, ops:[
+        {id:"c1", n:"Jamón de pavo", c:"25 g (1 lonja)", k:33},
+        {id:"c2", n:"1 huevo + jamón de pavo", c:"1 + 25 g", k:100},
+        {id:"c3", n:"Pollo", c:"80 g", k:132},
+        {id:"c4", n:"Carne molida", c:"80 g", k:180},
+        {id:"c5", n:"Atún al agua", c:"100 g", k:118},
+        {id:"c6", n:"Salchicha", c:"1 unidad · revisar etiqueta y avisar", k:150,
+          aviso:"Si cambia jamón por salchicha: elegir 1, revisar la etiqueta. Si no hay etiqueta, pesarla, anotarla y avisar. NO añadir además el jamón previsto."}
+      ]},
+      {id:"base", nom:"Base", max:1, req:true, ops:[
+        {id:"c7", n:"Pan / tostada integral", c:"30 g", k:75},
+        {id:"c8", n:"Tortilla de maíz integral", c:"1 (33 g)", k:85}
+      ]},
+      {id:"comp", nom:"Complemento o salsa (solo 1)", max:1, ops:[
+        {id:"c9", n:"Palta", c:"40 g", k:65},
+        {id:"c10", n:"Mayonesa light", c:"15 g", k:45},
+        {id:"c11", n:"Salsa golf", c:"15 g", k:60}
+      ]},
+      {id:"grasa", nom:"Grasa de cocción", max:1, ops:[
+        {id:"c12", n:"Aceite", c:"5 ml", k:40}
+      ]},
+      {id:"verd", nom:"Verduras de volumen", max:9, ops:[
+        {id:"c13", n:"Lechuga", c:"100 g", k:15},
+        {id:"c14", n:"Tomate", c:"100 g", k:18},
+        {id:"c15", n:"Cebolla", c:"40–50 g", k:20}
+      ]}
+    ]
+  }
+};
+const ORDEN = ["desayuno","almuerzo","snack","cena"];
+
+const REGLAS = [
+  "NO se suman dos opciones de la misma categoría salvo que la tabla lo permita.",
+  "El aceite, las salsas, la mayonesa, la palta, el queso, las papas y los carbohidratos SIEMPRE se miden.",
+  "«Un poco», «poquito», «un chorrito» y «unas cuantas» no son medidas. Usar la gramera.",
+  "Si come algo fuera de la tabla, se pesa y se registra. No se oculta ni se compensa saltándose una comida.",
+  "Las verduras de volumen (lechuga, tomate, pepino, apio, espinaca, cebolla, zanahoria) pueden combinarse.",
+  "Coca-Cola Zero puede acompañar las comidas.",
+  "Última comida: terminar antes de las 21:00.",
+  "Puré: máximo 1 día por semana y solo la porción del día.",
+  "Maruchan: máximo 1 día por semana, reemplaza arroz/papa/fideo.",
+  "En el almuerzo: MÁXIMO 2 extras entre tortilla, palta, queso y salsa."
+];
+
+/* =========================================================
+   ESTADO Y GUARDADO
+   ========================================================= */
+const CLAVE = "armaTuPlato_v1";
+let S = { dias:{}, extras:[], abierta:null };
+let diaSel = null;
+
+function cargar(){
+  try{
+    const raw = localStorage.getItem(CLAVE);
+    if(raw){ const d = JSON.parse(raw); S.dias = d.dias||{}; S.extras = d.extras||[]; }
+  }catch(e){}
+}
+function guardar(){
+  try{ localStorage.setItem(CLAVE, JSON.stringify({dias:S.dias, extras:S.extras, v:1})); }
+  catch(e){ toast("⚠️ No se pudo guardar en este navegador"); }
+}
+
+/* =========================================================
+   FECHAS
+   ========================================================= */
+const DSEM = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const DSEM3 = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
+const MES3 = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESL = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+function hoyD(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function masDias(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function deIso(s){ const p=s.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function ventana(){ const h=hoyD(); return Array.from({length:8},(_,i)=>iso(masDias(h,i))); }
+function nombreLargo(s){ const d=deIso(s); return DSEM[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]; }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function nombreCorto(s){ const d=deIso(s); return DSEM3[d.getDay()]+" "+d.getDate(); }
+
+/* =========================================================
+   LÓGICA DEL DÍA
+   ========================================================= */
+function dia(f){
+  if(!S.dias[f]) S.dias[f] = {};
+  return S.dias[f];
+}
+function comida(f,mid){
+  const d = dia(f);
+  if(!d[mid]) d[mid] = { sel:{}, saltada:false };
+  return d[mid];
+}
+function selDe(f,mid,gid){
+  const c = comida(f,mid);
+  if(!c.sel[gid]) c.sel[gid] = [];
+  return c.sel[gid];
+}
+function buscaOp(mid,oid){
+  for(const g of PLAN[mid].grupos) for(const o of g.ops) if(o.id===oid) return o;
+  return null;
+}
+function kcalComida(f,mid){
+  const c = comida(f,mid);
+  if(c.saltada) return 0;
+  let t=0;
+  for(const gid in c.sel) for(const oid of c.sel[gid]){ const o=buscaOp(mid,oid); if(o) t+=o.k; }
+  return t;
+}
+function kcalExtrasDia(f){
+  return S.extras.filter(e=>e.f===f).reduce((a,e)=>a+(+e.k||0),0);
+}
+function kcalDia(f){
+  return ORDEN.reduce((a,m)=>a+kcalComida(f,m),0) + kcalExtrasDia(f);
+}
+function comidaCompleta(f,mid){
+  const c = comida(f,mid);
+  if(c.saltada) return true;
+  return PLAN[mid].grupos.filter(g=>g.req).every(g=>selDe(f,mid,g.id).length>0);
+}
+function comidaTocada(f,mid){
+  const c = comida(f,mid);
+  if(c.saltada) return true;
+  return Object.values(c.sel||{}).some(a=>a.length>0);
+}
+/* 0 = sin empezar, 1 = a medias, 2 = completo */
+function estadoDia(f){
+  const comp = ORDEN.filter(m=>comidaCompleta(f,m)).length;
+  if(comp===ORDEN.length) return 2;
+  if(ORDEN.some(m=>comidaTocada(f,m))) return 1;
+  return 0;
+}
+
+/* Selección con reglas: reemplaza en vez de bloquear */
+function elegir(f,mid,gid,oid){
+  const g = PLAN[mid].grupos.find(x=>x.id===gid);
+  const arr = selDe(f,mid,gid);
+  const op = buscaOp(mid,oid);
+  const i = arr.indexOf(oid);
+
+  if(i>=0){ arr.splice(i,1); }                       // volver a tocar = quitar
+  else{
+    if(op.semanal){                                   // límite semanal (puré / maruchan)
+      let movido=false;
+      for(const otro of ventana()){
+        if(otro===f) continue;
+        const a2 = S.dias[otro] && S.dias[otro][mid] && S.dias[otro][mid].sel && S.dias[otro][mid].sel[gid];
+        if(a2 && a2.includes(oid)){ a2.splice(a2.indexOf(oid),1); movido=true; }
+      }
+      if(movido) toast("🔄 "+op.n+" se movió a este día (solo 1 vez por semana)");
+    }
+    arr.push(oid);
+    if(arr.length > g.max){                           // se pasó del límite → sale el más antiguo
+      const fuera = arr.shift();
+      const of_ = buscaOp(mid,fuera);
+      toast(g.max===1 ? "Cambiado: ahora "+op.n : "Máximo "+g.max+" · salió "+of_.n);
+    }
+    if(op.aviso) toast(op.aviso, 4200);
+  }
+  comida(f,mid).saltada = false;
+  guardar(); render();
+}
+function saltar(f,mid){
+  const c = comida(f,mid);
+  c.saltada = !c.saltada;
+  if(c.saltada) c.sel = {};
+  guardar(); render();
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render(){ renderDias(); renderAviso(); renderComidas(); renderExtras(); renderTotal(); renderPrint(); }
+
+function renderDias(){
+  const v = ventana(), hoy = v[0], man = v[1];
+  const cont = document.getElementById("dias");
+  cont.innerHTML = v.map(f=>{
+    const d = deIso(f), e = estadoDia(f);
+    const alerta = (f===man && e!==2);
+    const cls = ["chip", f===diaSel?"activo":"", e===2?"ok":(e===1?"medio":""), alerta?"alerta":""].filter(Boolean).join(" ");
+    const etq = f===hoy ? "HOY" : (f===man ? "MAÑANA" : "");
+    return `<button class="${cls}" onclick="verDia('${f}')">
+      <span class="dsem">${DSEM3[d.getDay()]}</span>
+      <span class="dnum">${d.getDate()}</span>
+      <span class="dmes">${MES3[d.getMonth()]}</span>
+      <span class="badge">${etq}</span>
+      <span class="dpunto"></span>
+    </button>`;
+  }).join("");
+  const act = cont.querySelector(".activo");
+  if(act) act.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  document.getElementById("sub-cab").textContent =
+    "Plan flexible · " + v.filter(f=>estadoDia(f)===2).length + " de 8 días listos";
+}
+
+function renderAviso(){
+  const v = ventana(), man = v[1], z = document.getElementById("aviso-zona");
+  const e = estadoDia(man);
+  if(e===2){
+    z.innerHTML = `<div class="aviso verde"><span class="ico">✅</span><div>Mañana <b>${nombreLargo(man)}</b> ya está planificado. ¡Bien ahí!</div></div>`;
+  }else{
+    z.innerHTML = `<div class="aviso"><span class="ico">🔴</span><div>Mañana <b>${nombreLargo(man)}</b> está <b>INCOMPLETO</b>. El plan se arma como mínimo un día antes.
+      <button onclick="verDia('${man}')" style="display:block;margin-top:7px;background:#dc2626;color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13.5px">Armar mañana ahora</button></div></div>`;
+  }
+}
+
+function renderComidas(){
+  const f = diaSel, v = ventana();
+  const d = deIso(f), e = estadoDia(f);
+  let tit = cap(nombreLargo(f));
+  if(f===v[0]) tit = "Hoy · "+nombreLargo(f); else if(f===v[1]) tit = "Mañana · "+nombreLargo(f);
+  document.getElementById("dia-titulo").textContent = tit;
+  const est = document.getElementById("dia-estado");
+  est.textContent = e===2 ? "✓ Completo" : (e===1 ? "A medias" : "Sin empezar");
+  est.className = "est " + (e===2?"ok":(e===1?"falta":""));
+
+  document.getElementById("comidas").innerHTML = ORDEN.map(mid=>{
+    const M = PLAN[mid], c = comida(f,mid), k = kcalComida(f,mid), comp = comidaCompleta(f,mid);
+    const abierta = S.abierta===mid;
+    let clsK = "", detK = M.meta[0]+"–"+M.meta[1];
+    if(k>M.meta[1]) clsK="alto"; else if(k===0) clsK="bajo";
+
+    const cuerpo = c.saltada
+      ? `<div class="saltado">Esta comida está marcada como <b>omitida</b> hoy.</div>
+         <button class="saltar on" onclick="saltar('${f}','${mid}')">↩︎ Volver a armar el ${M.nom.toLowerCase()}</button>`
+      : M.grupos.map(g=>{
+          const sel = selDe(f,mid,g.id);
+          const lleno = sel.length>=g.max;
+          const regla = g.max===1 ? "Elige 1" : "Máximo "+g.max+(lleno?" · lleno":"");
+          return `<div class="grupo">
+            <div class="g-cab"><span class="g-nom">${g.nom}${g.req?" *":""}</span><span class="g-regla ${lleno?"lleno":""}">${regla}</span></div>
+            <div class="opciones">${g.ops.map(o=>{
+              const on = sel.includes(o.id);
+              return `<button class="op ${g.max>1?"cuadro":""} ${on?"sel":""} ${o.semanal?"especial":""}" onclick="elegir('${f}','${mid}','${g.id}','${o.id}')">
+                <span class="marca">${on?"✓":""}</span>
+                <span class="op-txt"><b>${o.n}</b><span>${o.c}</span></span>
+                <span class="op-k">${o.k} kcal</span>
+              </button>`;
+            }).join("")}</div>
+          </div>`;
+        }).join("") +
+        `<div class="nota">⚠️ ${M.nota}</div>
+         <button class="saltar" onclick="saltar('${f}','${mid}')">Hoy no come ${M.nom.toLowerCase()}</button>`;
+
+    return `<section class="comida ${abierta?"abierta":""} ${comp?"completa":""}">
+      <button class="c-cab" onclick="toggleComida('${mid}')">
+        <span class="c-emoji">${comp?"✅":M.emoji}</span>
+        <span class="c-tit"><strong>${M.nom}</strong><span>${c.saltada?"Omitido":(comp?"Listo":"Falta elegir")} · meta ${detK} kcal</span></span>
+        <span class="c-kcal"><b class="${clsK}">${k}</b><small>kcal</small></span>
+        <span class="flecha">▼</span>
+      </button>
+      <div class="c-cuerpo">${cuerpo}</div>
+    </section>`;
+  }).join("");
+}
+
+function semanaDe(f){ // lunes como inicio de semana
+  const d = deIso(f), dow = (d.getDay()+6)%7;
+  return iso(masDias(d,-dow));
+}
+function extrasSemana(f){ const s = semanaDe(f); return S.extras.filter(e=>semanaDe(e.f)===s); }
+
+function renderExtras(){
+  const lista = extrasSemana(diaSel).sort((a,b)=> a.f<b.f?-1:1);
+  const n = lista.length;
+  document.getElementById("caja-extras").classList.toggle("pasado", n>3);
+  document.getElementById("ex-sub").textContent = n===0 ? "Sin registros esta semana" : n+" de 3 esta semana"+(n>3?" · ¡se pasó!":"");
+  document.getElementById("contador-ex").innerHTML =
+    [0,1,2].map(i=>`<span class="punto ${i<n?"usado":""}"></span>`).join("") + (n>3?`<span class="punto extra"></span>`:"");
+  document.getElementById("lista-ex").innerHTML = lista.map((e,i)=>{
+    const idx = S.extras.indexOf(e);
+    return `<li class="${i>2?"sobra":""}"><div class="ex-info"><b>${e.n}</b><span>${nombreCorto(e.f)} · ${e.c||"sin cantidad"} · ${e.k||"?"} kcal</span></div>
+      <button class="borrar" onclick="borrarExtra(${idx})">×</button></li>`;
+  }).join("");
+  document.getElementById("alerta-ex").innerHTML = n>3
+    ? `<div class="alerta-ex">🚨 Se pasó de los 3 extras de la semana (${n}). Esto no bloquea nada, pero hay que avisar y recalcular.</div>
+       <button class="btn-avisar" onclick="avisarExtras()">Avisar por WhatsApp</button>`
+    : "";
+}
+
+function renderTotal(){
+  const k = kcalDia(diaSel), el = document.getElementById("tot-num");
+  const v = ventana();
+  const etq = diaSel===v[0] ? "kcal hoy" : (diaSel===v[1] ? "kcal mañana" : "kcal "+nombreCorto(diaSel));
+  el.innerHTML = k.toLocaleString("es")+' <small>'+etq+'</small>';
+  el.className = "num " + (k>OBJ_DIA[1] ? "alto" : (k>=OBJ_DIA[0] ? "ok" : ""));
+  const ex = kcalExtrasDia(diaSel);
+  document.getElementById("tot-meta").textContent =
+    "Objetivo: 1.250 – 1.600 kcal" + (ex ? "  ·  incluye "+ex+" kcal fuera del plan" : "");
+  document.getElementById("btn-listo").disabled = estadoDia(diaSel)===0;
+}
+
+/* =========================================================
+   INTERACCIÓN
+   ========================================================= */
+function verDia(f){ diaSel=f; S.abierta=null; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function toggleComida(mid){ S.abierta = S.abierta===mid ? null : mid; renderComidas(); }
+function toggleExtras(){ document.getElementById("caja-extras").classList.toggle("abierta"); }
+
+function agregarExtra(){
+  const n = document.getElementById("ex-nom").value.trim();
+  if(!n){ toast("Escribe qué comió"); return; }
+  S.extras.push({
+    f: diaSel, n,
+    c: document.getElementById("ex-cant").value.trim(),
+    k: +document.getElementById("ex-kcal").value || 0,
+    t: Date.now()
+  });
+  document.getElementById("ex-nom").value="";
+  document.getElementById("ex-cant").value="";
+  document.getElementById("ex-kcal").value="";
+  guardar(); render();
+  const n2 = extrasSemana(diaSel).length;
+  toast(n2>3 ? "Registrado. Ya van "+n2+" extras esta semana 🚨" : "Registrado ✓ ("+n2+" de 3 esta semana)");
+}
+function borrarExtra(i){ S.extras.splice(i,1); guardar(); render(); }
+
+let tt;
+function toast(m, ms){
+  const t = document.getElementById("toast");
+  t.textContent = m; t.classList.add("on");
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove("on"), ms||2400);
+}
+
+/* =========================================================
+   TEXTOS PARA COMPARTIR
+   ========================================================= */
+function textoComida(f,mid){
+  const c = comida(f,mid);
+  if(c.saltada) return "_omitido_";
+  const partes = [];
+  for(const g of PLAN[mid].grupos)
+    for(const oid of selDe(f,mid,g.id)){ const o=buscaOp(mid,oid); if(o) partes.push(o.n+" ("+o.c+")"); }
+  return partes.length ? partes.join(", ") : "_sin elegir_";
+}
+function textoDia(f){
+  let t = "*"+nombreLargo(f).toUpperCase()+"*  —  "+kcalDia(f)+" kcal\n";
+  for(const mid of ORDEN) t += "• "+PLAN[mid].nom+": "+textoComida(f,mid)+" ("+kcalComida(f,mid)+" kcal)\n";
+  const ex = S.extras.filter(e=>e.f===f);
+  if(ex.length) t += "⚠️ Fuera del plan: "+ex.map(e=>e.n+" "+(e.c||"")).join(", ")+"\n";
+  return t;
+}
+function textoWA(){
+  const v = ventana();
+  let t = "🍽️ *ARMA TU PLATO — PLAN*\n\n" + textoDia(v[0]) + "\n" + textoDia(v[1]);
+  const n = extrasSemana(diaSel).length;
+  t += "\nExtras de la semana: "+n+" de 3"+(n>3?" 🚨":" ✅");
+  t += "\n\n_Plan completo de los 8 días en el PDF adjunto._";
+  return t;
+}
+function abrirWA(){ window.open("https://wa.me/?text="+encodeURIComponent(textoWA()), "_blank"); }
+function avisarExtras(){
+  const lista = extrasSemana(diaSel).map(e=>"• "+e.n+" "+(e.c||"")+" ("+(e.k||"?")+" kcal) — "+nombreCorto(e.f)).join("\n");
+  const t = "⚠️ *Aviso: extras de la semana*\nSe registraron "+extrasSemana(diaSel).length+" extras (el límite es 3):\n\n"+lista+"\n\nHay que recalcular.";
+  window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank");
+}
+
+function abrirCompartir(){
+  document.getElementById("modal-cont").innerHTML = `
+    <h3>Completar y enviar</h3>
+    <p class="desc">Se manda el plan de hoy y mañana por mensaje. El plan completo de los 8 días va en el PDF.</p>
+    <div class="previa">${textoWA().replace(/\*/g,"")}</div>
+    <button class="btn-wa" onclick="abrirWA()">📲 Enviar por WhatsApp</button>
+    <button class="btn-pdf" onclick="descargarPDF()">📄 Descargar PDF de los 8 días</button>
+    <button class="btn-cerrar" onclick="cerrarModal()">Cerrar</button>`;
+  document.getElementById("modal").classList.add("on");
+}
+function abrirReglas(){
+  document.getElementById("modal-cont").innerHTML = `
+    <h3>Reglas del sistema</h3>
+    <p class="desc">Peso de referencia al iniciar: 99,8 kg</p>
+    <div class="lema">NO HAY ALIMENTOS PROHIBIDOS.<br>HAY PORCIONES.</div>
+    <ul class="reglas-lista">${REGLAS.map((r,i)=>`<li><span class="n">${i+1}</span><span>${r}</span></li>`).join("")}</ul>
+    <button class="btn-cerrar" onclick="cerrarModal()">Entendido</button>`;
+  document.getElementById("modal").classList.add("on");
+}
+function cerrarModal(){ document.getElementById("modal").classList.remove("on"); }
+
+/* =========================================================
+   PDF (impresión del navegador → «Guardar como PDF»)
+   ========================================================= */
+function renderPrint(){
+  const v = ventana();
+  const hoy = deIso(v[0]);
+  document.getElementById("area-print").innerHTML =
+    `<div class="p-tit">ARMA TU PLATO — PLAN FLEXIBLE</div>
+     <div class="p-sub">Plan de 8 días · del ${nombreLargo(v[0])} al ${nombreLargo(v[7])} · generado el ${hoy.getDate()}/${hoy.getMonth()+1}/${hoy.getFullYear()}</div>` +
+    v.map(f=>{
+      const e = estadoDia(f);
+      return `<div class="p-dia"><h4>${cap(nombreLargo(f))} ${e===2?"✔":"(incompleto)"}</h4>` +
+        ORDEN.map(mid=>`<div class="p-comida"><b>${PLAN[mid].nom}:</b> ${textoComida(f,mid).replace(/_/g,"")} — ${kcalComida(f,mid)} kcal</div>`).join("") +
+        (S.extras.filter(x=>x.f===f).length ? `<div class="p-comida"><b>Fuera del plan:</b> ${S.extras.filter(x=>x.f===f).map(x=>x.n+" "+(x.c||"")).join(", ")}</div>` : "") +
+        `<div class="p-tot">Total del día: ${kcalDia(f)} kcal</div></div>`;
+    }).join("") +
+    `<div class="p-reglas"><b>REGLAS DEL SISTEMA</b><ul>${REGLAS.map(r=>`<li>${r}</li>`).join("")}</ul>
+      <p><b>NO HAY ALIMENTOS PROHIBIDOS. HAY PORCIONES.</b></p></div>`;
+}
+function descargarPDF(){
+  cerrarModal();
+  toast("Elige «Guardar como PDF» en el menú de impresión", 3800);
+  setTimeout(()=>window.print(), 500);
+}
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+cargar();
+diaSel = ventana()[0];
+S.abierta = ORDEN.find(m=>!comidaCompleta(diaSel,m)) || null;
+render();
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ const v=ventana(); if(!v.includes(diaSel)) diaSel=v[0]; render(); }});
+</script>
+</body>
+</html>
